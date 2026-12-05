@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedroom Display — DECS Home Systems</title>
+<meta name="description" content="A Google Nest Hub Max turned into an LCARS-style Home Assistant screen by the bed: six pages, kept on screen by day and handed back to its clock at night, with the doorbell, the family calendar and a read-only view of Claude Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Antonio:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ---- Bedroom display page: local additions ---- */
+  :root{--bd:#B25E00;--bd-soft:#FCE9D2}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bd:#FF9C00;--bd-soft:#2A1A05}}
+  :root[data-theme="dark"]{--bd:#FF9C00;--bd-soft:#2A1A05}
+  body.p-bd{--accent:var(--bd);--accent-soft:var(--bd-soft)}
+  .lcars-word{font-family:Antonio,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  /* the little LCARS frame in the hero panel (always dark: it is a picture of the screen) */
+  .lf{display:grid;grid-template-columns:4.2rem 1fr;grid-template-rows:1.6rem auto .7rem;gap:.3rem .35rem;margin:1rem 0 .4rem;font-family:Antonio,"Arial Narrow",sans-serif;text-transform:uppercase}
+  .lf .et{background:#ff9c00;border-radius:1.2rem 0 0 0}
+  .lf .tb{display:flex;gap:.3rem;align-items:stretch}
+  .lf .tb span{background:#9fb5ff;border-radius:.8rem 0 0 .8rem;padding:0 .6rem;font-size:.7rem;color:#000;display:flex;align-items:center}
+  .lf .tb b{margin-left:auto;color:#ff9c00;font-size:1.15rem;letter-spacing:.06em}
+  .lf .sd{display:flex;flex-direction:column;gap:.25rem}
+  .lf .sd i{font-style:normal;background:#9977cc;color:#000;font-size:.62rem;padding:.35rem .4rem .2rem;text-align:right}
+  .lf .sd i.on{background:#ff9c00}
+  .lf .mn{display:flex;flex-direction:column;justify-content:center;padding-left:.4rem}
+  .lf .clk{color:#ff9c00;font-size:3.1rem;line-height:.9;font-weight:600}
+  .lf .dt{color:#ffcc99;font-size:.7rem;letter-spacing:.14em;margin-top:.3rem}
+  .lf .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:.16rem;margin-top:.6rem;height:.8rem}
+  .lf .bars i{background:#232838}.lf .bars i.l{background:#ffaa66}
+  .lf .eb{background:#cc99cc;border-radius:0 0 0 .7rem}
+  .lf .bb{display:flex;gap:.3rem}.lf .bb i{background:#9977cc;flex:1}.lf .bb i:first-child{flex:0 0 2rem;background:#cc99cc}
+  /* shots */
+  .shot{margin:0;min-width:0}
+  .shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
+  .shot figcaption{margin-top:.6rem;font-size:.86rem;color:var(--muted)}
+  .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem;margin-top:1.4rem}
+  .shots .wide{grid-column:1 / -1}
+  @media(max-width:760px){.shots{grid-template-columns:1fr}}
+  /* day timeline */
+  .day{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin-top:1.4rem}
+  @media(max-width:820px){.day{grid-template-columns:1fr}}
+  .day .t{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.95rem 1rem;border-top:4px solid var(--accent)}
+  .day .t .k{font:600 .7rem/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--accent)}
+  .day .t b{display:block;margin-top:.45rem;font-size:1rem}
+  .day .t span{display:block;font-size:.86rem;color:var(--muted);margin-top:.25rem}
+  .day .t.night{border-top-color:var(--violet)}.day .t.night .k{color:var(--violet)}
+  /* lessons */
+  .lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
+  @media(max-width:820px){.lessons{grid-template-columns:1fr}}
+  .lessons .card h3{font-size:1.02rem}
+  .lessons .card p{font-size:.92rem}
+  .lessons .card .fix{display:block;margin-top:.55rem;font-size:.86rem;color:var(--ink)}
+  .lessons .card .fix::before{content:"Fix · ";font:600 .72rem/1 "IBM Plex Mono",monospace;color:var(--accent);letter-spacing:.06em}
+  /* compare table */
+  .cmp{width:100%;border-collapse:collapse;margin-top:1.2rem;font-size:.9rem}
+  .cmpwrap{overflow-x:auto}
+  .cmp th,.cmp td{text-align:left;padding:.7rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+  .cmp th{font:600 .72rem/1.2 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .cmp td:first-child{color:var(--muted);white-space:nowrap}
+  /* ideas */
+  .epill{font-family:"IBM Plex Mono",monospace;font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:.32rem .62rem;display:inline-flex;align-items:center;gap:.42rem;border:1px solid;white-space:nowrap;line-height:1}
+  .epill::before{content:"";width:.46rem;height:.46rem;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor;flex:none}
+  .epill.quick{color:var(--live);border-color:color-mix(in srgb,var(--live) 42%,transparent);background:var(--live-soft)}
+  .epill.weekend{color:var(--amber-bright);border-color:color-mix(in srgb,var(--amber-bright) 42%,transparent);background:var(--amber-soft)}
+  .epill.you{color:var(--info);border-color:color-mix(in srgb,var(--info) 42%,transparent);background:var(--info-soft)}
+  .ideas{display:flex;flex-direction:column;gap:.7rem;margin-top:1.2rem}
+  .idea{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.15rem;box-shadow:var(--shadow)}
+  .idea .txt{min-width:0}
+  .idea h3{font-size:1rem;font-weight:700;margin:0}
+  .idea p{font-size:.87rem;color:var(--muted);margin:.16rem 0 0}
+  .idea .epill{flex:none}
+  @media(max-width:560px){.idea{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body class="p-bd">
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><span class="dot"></span> DECS&nbsp;Home&nbsp;Systems</a>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="globalguard.html">GlobalGuard</a>
+    <a href="homeassistant.html">Home&nbsp;Assistant</a>
+    <a href="wallpanel.html">Wall&nbsp;panel</a>
+    <a href="bedroom.html" class="active">Bedroom&nbsp;display</a>
+    <a href="ring.html">Home&nbsp;Ring</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="echo.html">Echo&nbsp;Voice</a>
+    <a href="energy.html">Energy</a>
+    <a href="cameras.html">Cameras</a>
+    <a href="presence.html">Presence</a>
+    <a href="roomscribe.html">Roomscribe</a>
+    <a href="traccar.html">Traccar</a>
+    <a href="fuel.html">Fuel</a>
+    <a href="gridmusic.html">Grid&nbsp;Music</a>
+    <a href="finance.html">Finance</a>
+    <a href="fan.html">Fan</a>
+    <a href="rada.html">Rada&nbsp;shower</a>
+    <a href="theme.html">HA&nbsp;Theme</a>
+    <a href="technical.html">Technical</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="claude.html">Claude&nbsp;Code</a>
+    <button class="themebtn" id="tt" aria-label="Toggle colour theme"><span id="ttic">◐</span> theme</button>
+  </nav>
+</div></header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Google Nest Hub Max · Home Assistant Cast · built in a day</span>
+        <h1 class="title">The screen by the bed,<br>now <em>LCARS</em>.</h1>
+        <p class="lede">Kevin watched a video of an Echo Show running a Home&nbsp;Assistant dashboard instead of Amazon's adverts and asked whether his Google display could do the same. It can, and by the end of the day it had six pages in the style of a starship console: a clock you can read from the pillow, the bedroom lights as slide bars, the front door, the TV, the family calendar and what Claude&nbsp;Code is busy with. By day it stays on the page; at 23:00 it hands the screen back to Google's own clock.</p>
+        <div class="meta-row">
+          <span class="chip">Home Assistant</span>
+          <span class="chip">Google Cast</span>
+          <span class="chip">Custom Lovelace card</span>
+          <span class="chip">No new apps</span>
+        </div>
+      </div>
+      <div class="panel" role="img" aria-label="Bedroom display status on 5 December 2026: six LCARS pages live on the Nest Hub Max; it comes back by itself about 30 seconds after dropping to the clock; showing 07:00 to 23:00; the doorbell switches it to the camera.">
+        <div class="head"><span>Bedroom display · status</span><span>5&nbsp;Dec&nbsp;2026</span></div>
+        <div class="lf" aria-hidden="true">
+          <div class="et"></div>
+          <div class="tb"><span>Alarm disarmed</span><b>Bedroom</b></div>
+          <div class="sd"><i class="on">Home</i><i>Lights</i><i>Cameras</i><i>Media</i><i>Calendar</i><i>Claude</i></div>
+          <div class="mn"><div class="clk">22:47</div><div class="dt">Saturday 5 December</div>
+            <div class="bars"><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i></i><i></i><i></i></div></div>
+          <div class="eb"></div>
+          <div class="bb"><i></i><i></i></div>
+        </div>
+        <div class="rows">
+          <div class="prow"><span class="led on"></span><span class="k">Pages</span><span class="v">6 · LCARS card v0.4</span></div>
+          <div class="prow"><span class="led on"></span><span class="k">On screen</span><span class="v">07:00 – 23:00</span></div>
+          <div class="prow"><span class="led on"></span><span class="k">After a drop</span><span class="v">back in ~30 s</span></div>
+          <div class="prow"><span class="led on"></span><span class="k">Doorbell</span><span class="v">opens the camera</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><hr class="divider"></div>
+
+<!-- STATS -->
+<section style="padding-block:clamp(2.2rem,5vw,3.2rem)">
+  <div class="wrap reveal">
+    <div class="stats">
+      <div class="stat"><span class="big num-strong">6</span><span class="lab">pages in one LCARS card</span></div>
+      <div class="stat"><span class="big num-strong">42</span><span class="lab">minutes the Hub held the page before dropping (measured)</span></div>
+      <div class="stat"><span class="big num-strong">33</span><span class="lab">seconds from a drop to the page being back</span></div>
+      <div class="stat"><span class="big num-strong">0</span><span class="lab">apps installed on the Hub</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 IDEA -->
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">01 · Where it came from</span><h2>An Echo Show trick, done the Google way</h2>
+      <p class="lede">The spark was Paul Hibbert's video <a href="https://www.youtube.com/watch?v=lBYsrttWi34" style="color:var(--accent)">"I hacked Alexa!!! NO MORE ADs"</a>, which replaces the Echo Show's home screen with a Home&nbsp;Assistant dashboard. His screen is LCARS too, which is where the look came from. He shows two ways: a web page in Amazon's Silk browser, or a private Alexa skill that draws its own screen.</p></div>
+    <div class="grid-2" style="margin-top:1.4rem">
+      <div class="card"><h3>Why his method doesn't carry over</h3><p>A Nest Hub has no web browser, and Google shut down custom Assistant apps in 2023, so neither of Paul's routes exists on a Google display.</p></div>
+      <div class="card"><h3>What does exist</h3><p><b>Home Assistant Cast</b>: Home&nbsp;Assistant's own Cast app can put any dashboard page on any Google display, full screen and touchable, and an automation can call it. The Hub was already in Home&nbsp;Assistant and the house already had an HTTPS address, so nothing needed installing.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 THE PAGES -->
+<section style="background:var(--surface-2)">
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">02 · The pages</span><h2>Six pages, one frame</h2>
+      <p class="lede">One custom card draws every page inside the same LCARS frame: the curved orange corner, the page buttons down the side, the alarm and a Pause button across the top. It was laid out for the Hub's 1280&nbsp;×&nbsp;800 screen and never scrolls. These are real screenshots; the camera picture and anything personal are blurred.</p></div>
+    <div class="shots">
+      <figure class="shot wide"><img src="images/bedroom-home.jpg" alt="The Home page: a large orange clock reading 13:24 with the date, the weather with the next ten hours, the six bedroom lights as segmented bars, and the front door camera (blurred) with the last ring and the last motion." loading="lazy" width="800" height="500"><figcaption><b>Home.</b> A clock big enough to read from the bed, the weather for the next ten hours, the bedroom lights and the front door with the last ring and last motion. Tap or slide along a bar to set a light; slide off the left end to turn it off.</figcaption></figure>
+      <figure class="shot"><img src="images/bedroom-lights.jpg" alt="The Lights page: nine room buttons, Kev's Bedroom selected, with its six lights as bars on the right and Room off and House off buttons." loading="lazy" width="800" height="500"><figcaption><b>Lights.</b> Every room as a button that shows how many of its lights are on; pick one and its lights become slide bars. The rooms are read from the wall panel, so the two never disagree.</figcaption></figure>
+      <figure class="shot"><img src="images/bedroom-media.jpg" alt="The Media page: the bedroom TV with Freesat, Shield, Soundbar and All off buttons, sixteen channel buttons, and the players around the house with their controls." loading="lazy" width="800" height="500"><figcaption><b>Media.</b> The bedroom TV with sixteen Freesat channels a tap away, and every speaker and screen in the house with play, skip and volume. It says plainly when the TV's Harmony hub is offline, as it was that day.</figcaption></figure>
+      <figure class="shot"><img src="images/bedroom-calendar.jpg" alt="The Calendar page: today's events on the left and the coming week on the right, with event titles blurred." loading="lazy" width="800" height="500"><figcaption><b>Calendar.</b> Today and tomorrow large on the left, the rest of the week on the right, from the <a href="calendar.html" style="color:var(--accent)">family calendar</a>. Read only: someone else's private event shows as "Busy".</figcaption></figure>
+      <figure class="shot"><img src="images/bedroom-claude.jpg" alt="The Claude page: Claude Code sessions on the PC with their state, one Working in orange and several Your turn in blue, titles blurred." loading="lazy" width="800" height="500"><figcaption><b>Claude.</b> Every Claude&nbsp;Code session on the PC from the last twelve hours: working, waiting, your turn or idle. It only looks; nothing on this page can tell Claude to do anything.</figcaption></figure>
+    </div>
+    <p style="margin-top:1.2rem;color:var(--muted);font-size:.92rem">Not shown: <b>Cameras</b>, a large front-door picture refreshed every one and a half seconds (tap it for the live stream), with the doorbell's switches and the chime volumes as slide bars.</p>
+  </div>
+</section>
+
+<!-- 03 THE DAY -->
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">03 · A day on the Hub</span><h2>On by day, a clock by night</h2>
+      <p class="lede">A Nest Hub gives up on a cast after a while and goes back to its own clock; the first one we timed lasted 42 minutes. Home&nbsp;Assistant does notice, so one automation watches for it and puts the page back.</p></div>
+    <div class="day">
+      <div class="t"><span class="k">07:00</span><b>Page on</b><span>The Home page is cast, and any pause left over is cleared.</span></div>
+      <div class="t"><span class="k">Through the day</span><b>Put back</b><span>When the Hub drops to its clock, the page is back 30 seconds later. Tested: dropped 11:53:38, back 11:54:11.</span></div>
+      <div class="t"><span class="k">Doorbell</span><b>Camera</b><span>A ring switches to the Cameras page, then back to Home three minutes later.</span></div>
+      <div class="t"><span class="k">Pause</span><b>An hour off</b><span>Two taps on Pause give the Hub back to Google for an hour, then the page returns.</span></div>
+      <div class="t night"><span class="k">23:00</span><b>Clock</b><span>The page is stopped and Google's own clock takes the night.</span></div>
+    </div>
+    <p style="margin-top:1.2rem;color:var(--muted);font-size:.92rem">It never pushes in over something else: if music or YouTube is playing on the Hub, everything waits until it has finished.</p>
+  </div>
+</section>
+
+<!-- 04 HOW -->
+<section style="background:var(--surface-2)">
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">04 · How it's built</span><h2>Four small pieces</h2></div>
+    <div class="steps">
+      <div class="step"><span class="idx">01</span><div><h3>A dashboard of its own</h3><p>A separate dashboard, hidden from the sidebar, with one page per tab. Each page holds a single custom card, <code>bedroom-lcars-card</code>, told which page to draw. The wall panel is untouched.</p></div></div>
+      <div class="step"><span class="idx">02</span><div><h3>One card for every page</h3><p>Plain JavaScript, no build step. It reads Home&nbsp;Assistant's live state, so a light switched anywhere in the house moves its bar on the Hub straight away. The slide bars send one command when your finger lifts, not dozens while it moves.</p></div></div>
+      <div class="step"><span class="idx">03</span><div><h3>Two automations</h3><p>One keeps the page on screen from 07:00 to 23:00 and handles Pause; the other switches to the camera when someone rings. Both use <code>cast.show_lovelace_view</code>, Home&nbsp;Assistant's built-in way to put a page on a Google display.</p></div></div>
+      <div class="step"><span class="idx">04</span><div><h3>Two read-only feeds</h3><p>The Calendar and Claude pages needed data the Hub couldn't fetch for itself; how and why is in the next section. Both only read.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 LESSONS -->
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">05 · What went wrong, and the fixes</span><h2>Things the Hub taught us</h2></div>
+    <div class="lessons">
+      <div class="card"><h3>A scroll bar on the first try</h3><p>Pages set to the full screen height came out slightly taller on the Hub, because the layout added its padding on top.</p><span class="fix">Every page is a little shorter, checked to the pixel at 1280&nbsp;×&nbsp;800.</span></div>
+      <div class="card"><h3>The Hub keeps old versions</h3><p>After an update the Hub kept showing the old page. It loads the card once, when the cast starts, and switching pages doesn't reload it.</p><span class="fix">Every update now ends by restarting the cast, and the Hub loads the new card within a minute.</span></div>
+      <div class="card"><h3>The calendar wouldn't talk to it</h3><p>The Hub signs in to Home&nbsp;Assistant as a built-in system account, and the family calendar refuses system accounts on purpose.</p><span class="fix">A new read-only agenda in the calendar for admin screens. It always shows the household owner's view, hidden calendars stay hidden, and private events stay "Busy".</span></div>
+      <div class="card"><h3>"Last ring: 12 October"</h3><p>The doorbell had been rung since then. Home&nbsp;Assistant's Ring integration had quietly stopped passing on rings on 12 October; ring-mqtt, the second Ring link, still had them.</p><span class="fix">The page and every doorbell automation listen to both, and a live press proved it: the camera opened a second after the ring.</span></div>
+      <div class="card"><h3>The announcement fought the screen</h3><p>The speakers' "someone is at the front door" also tried to play on the Hub while it was opening the camera. The camera page went blank and the Hub fell back to its clock.</p><span class="fix">The announcement skips the Hub while it shows the page; the Hub has the camera to show instead.</span></div>
+      <div class="card"><h3>A false alarm of our own making</h3><p>Reloading the Ring integration made its doorbell entity reappear, and the announcement took that as a ring.</p><span class="fix">The announcement now ignores the doorbell coming back after a reload or restart. The lesson: check what a reload will trigger before doing it.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 CLAUDE TAB -->
+<section style="background:var(--surface-2)">
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">06 · The Claude page</span><h2>See what Claude is doing, from across the room</h2>
+      <p class="lede">The idea came from <a href="https://github.com/alexistb2904/DashHub" style="color:var(--accent)">DashHub</a>, a new open-source app that turns a Nest Hub into a control deck for a PC. We read its code before deciding, and took two ideas rather than the app.</p></div>
+    <div class="cmpwrap"><table class="cmp">
+      <thead><tr><th></th><th>DashHub</th><th>Our bedroom display</th></tr></thead>
+      <tbody>
+        <tr><td>Runs on</td><td>An app on a PC, so the screen only works while that PC is on</td><td>Home&nbsp;Assistant, which never sleeps</td></tr>
+        <tr><td>Made for</td><td>The desk: music, Discord, a volume mixer, streaming, coding agents</td><td>The house: lights, doorbell, TV, calendar</td></tr>
+        <tr><td>Keeping it on screen</td><td>Checks every 30 seconds and casts again</td><td>The same idea, done by a Home&nbsp;Assistant automation</td></tr>
+        <tr><td>Claude Code</td><td>Shows sessions and can allow or deny Claude's permission requests from the screen</td><td>Shows sessions only. Approving from a bedside screen anyone can touch felt like the wrong trade.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid-2" style="margin-top:1.4rem">
+      <div class="card"><h3>How it knows</h3><p>A small background task on the PC reads the end of each Claude&nbsp;Code session file every fifteen seconds and works out whether Claude is working, waiting, or has finished and it's your turn. "Waiting" means a permission prompt or a long-running command; the files can't tell which, and the page says so.</p></div>
+      <div class="card"><h3>What leaves the PC</h3><p>Only each session's title, its project, its state and the time. Never a prompt, never an answer. It goes to Home&nbsp;Assistant over the PC's existing secure link to the Pi, so no Home&nbsp;Assistant password is stored on the PC.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 NEXT -->
+<section>
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">07 · What's next</span><h2>Loose ends and ideas</h2></div>
+    <div class="ideas">
+      <div class="idea"><div class="txt"><h3>Sign the Ring integration back in</h3><p>Home&nbsp;Assistant's own Ring link has been deaf since 12 October. Nothing depends on it now, but it needs Kevin's Ring login to re-add it.</p></div><span class="epill you">Kevin</span></div>
+      <div class="idea"><div class="txt"><h3>Bring the Harmony hub back</h3><p>The bedroom TV buttons wait on it; the Media page says so in the meantime.</p></div><span class="epill quick">quick</span></div>
+      <div class="idea"><div class="txt"><h3>A softer evening look</h3><p>Dimmer colours after dark, before the 23:00 hand-over to the clock.</p></div><span class="epill weekend">an evening</span></div>
+      <div class="idea"><div class="txt"><h3>Claude across both machines</h3><p>The server runs its own Claude; its sessions could join the same page.</p></div><span class="epill weekend">an evening</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><hr class="divider"></div>
+
+<!-- CLOSING -->
+<section>
+  <div class="wrap reveal">
+    <div class="close">
+      <span class="eyebrow" style="color:var(--bd)">Bedroom display</span>
+      <h2 style="margin-top:1rem">A starship console for the bedside.</h2>
+      <p>No hacks, no rooting and nothing installed on the Hub: Home&nbsp;Assistant's own Cast app, one custom card and two automations. It started with a YouTube video in the morning and was on the bedside table, doorbell and all, by the afternoon.</p>
+      <p style="font-size:.85rem">With thanks to Paul Hibbert for the idea and the LCARS look, and to DashHub's author for the Claude page idea. LCARS is the interface style from Star&nbsp;Trek; this is a fan-made homage, not affiliated with or endorsed by its owners, Google, Home Assistant or the Open Home Foundation.</p>
+      <div class="sig"><span class="dot" style="background:var(--bd);box-shadow:0 0 8px var(--bd)"></span><span>Nest Hub Max</span><span>·</span><span>see the <a href="wallpanel.html" style="color:var(--bd)">wall panel</a></span><span>·</span><span><a href="calendar.html" style="color:var(--bd)">family calendar</a></span></div>
+    </div>
+  </div>
+</section>
+
+<footer>Bedroom display · Nest Hub Max via Home Assistant Cast · <a href="wallpanel.html">Wall panel</a> · <a href="homeassistant.html">Home Assistant</a> · <a href="roadmap.html">Roadmap</a> · <a href="index.html">DECS Home Systems</a></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

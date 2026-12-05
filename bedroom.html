@@ -11,9 +11,9 @@
 <link rel="stylesheet" href="style.css">
 <style>
   /* ---- Bedroom display page: local additions ---- */
-  :root{--bd:#B25E00;--bd-soft:#FCE9D2}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bd:#FF9C00;--bd-soft:#2A1A05}}
-  :root[data-theme="dark"]{--bd:#FF9C00;--bd-soft:#2A1A05}
+  :root{--bd:#B25E00;--bd-soft:#FCE9D2;--btn-ink:#fff}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bd:#FF9C00;--bd-soft:#2A1A05;--btn-ink:#1a0e00}}
+  :root[data-theme="dark"]{--bd:#FF9C00;--bd-soft:#2A1A05;--btn-ink:#1a0e00}
   body.p-bd{--accent:var(--bd);--accent-soft:var(--bd-soft)}
   .lcars-word{font-family:Antonio,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   /* the little LCARS frame in the hero panel (always dark: it is a picture of the screen) */
@@ -73,6 +73,23 @@
   .idea p{font-size:.87rem;color:var(--muted);margin:.16rem 0 0}
   .idea .epill{flex:none}
   @media(max-width:560px){.idea{flex-direction:column;align-items:flex-start}}
+  /* build your own: the copyable prompt (same as the calendar page) */
+  .btnrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.4rem}
+  .btn{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;border-radius:999px;padding:.68rem 1.15rem;border:1px solid var(--accent);
+    background:var(--accent);color:var(--btn-ink);cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.2}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.sm{font-size:.74rem;padding:.5rem .9rem}
+  .pcard{padding:clamp(1.1rem,3.6vw,2rem);margin-top:1.4rem}
+  .pbar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+  .pbar .wc{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums}
+  .pbox{max-height:34rem;overflow:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem}
+  .pbox.open{max-height:none}
+  #plain{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-family:"IBM Plex Mono",monospace;font-size:.8rem;line-height:1.62;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--surface);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;padding:.72rem 1.05rem;border-radius:10px;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow)}
+  @media(max-width:560px){.pbar .acts{width:100%;display:flex;gap:.5rem}.pbar .acts .btn{flex:1}}
 </style>
 </head>
 <body class="p-bd">
@@ -120,6 +137,7 @@
           <span class="chip">Custom Lovelace card</span>
           <span class="chip">No new apps</span>
         </div>
+        <div class="btnrow"><a class="btn" href="#build">Build your own: copy the prompt</a><a class="btn ghost" href="#lessons">What went wrong</a></div>
       </div>
       <div class="panel" role="img" aria-label="Bedroom display status on 5 December 2026: six LCARS pages live on the Nest Hub Max; it comes back by itself about 30 seconds after dropping to the clock; showing 07:00 to 23:00; the doorbell switches it to the camera.">
         <div class="head"><span>Bedroom display · status</span><span>5&nbsp;Dec&nbsp;2026</span></div>
@@ -215,7 +233,7 @@
 </section>
 
 <!-- 05 LESSONS -->
-<section>
+<section id="lessons">
   <div class="wrap reveal">
     <div class="sec-head col"><span class="eyebrow">05 · What went wrong, and the fixes</span><h2>Things the Hub taught us</h2></div>
     <div class="lessons">
@@ -250,10 +268,98 @@
   </div>
 </section>
 
-<!-- 07 NEXT -->
+<!-- 07 BUILD YOUR OWN -->
+<section id="build" style="background:var(--surface-2)">
+  <div class="wrap reveal">
+    <div class="sec-head col"><span class="eyebrow">07 · Build your own</span><h2>One prompt, for any Home&nbsp;Assistant and Google display</h2><p class="lede">Want the same on your own Nest Hub? Copy this prompt into an AI assistant that can work on your Home&nbsp;Assistant (Claude&nbsp;Code is ideal, because it can read your setup, write the files and check the result). Every home is different, so the prompt assumes nothing about yours: it makes the assistant find out your display, your devices and how Home&nbsp;Assistant is reached first, then build in small steps. Every trap on this page is written into it.</p></div>
+    <div class="steps">
+      <div class="step"><span class="idx">01</span><div><h3>Paste the whole prompt</h3><p>Send it as one message. It covers the questions to ask you, how the card and automations should work, and the mistakes we made so yours doesn't.</p></div></div>
+      <div class="step"><span class="idx">02</span><div><h3>Answer its questions</h3><p>It checks what it can itself (the display, the HTTPS address, the doorbell entities) and asks you the rest: which pages, which style, what hours, and what anyone touching the screen may control.</p></div></div>
+      <div class="step"><span class="idx">03</span><div><h3>One page first</h3><p>The first result is a single page on your display. The keep-alive, Pause, the doorbell switch and the other pages follow, each shown working before the next. Nothing is restarted without a configuration check and a backup.</p></div></div>
+    </div>
+    <div class="card pcard">
+      <div class="pbar"><span class="wc">1,687 words · copies as plain text</span><span class="acts"><button type="button" class="btn ghost sm" data-expand aria-expanded="false">Show all</button><button type="button" class="btn sm" data-copy>Copy prompt</button></span></div>
+      <div class="pbox"><pre id="plain"># Build a Home Assistant screen for a Google Nest Hub (or any Google Cast display)
+
+You are going to turn a Google smart display (a Nest Hub, Nest Hub Max or similar) into a Home Assistant screen: several touch pages drawn by one custom dashboard card, kept on the display during the day and handed back to Google's own clock at night, with the doorbell camera popping up when someone rings. It is built only from Home Assistant's own Cast app, one custom Lovelace card and a few automations. Nothing is installed on the display itself.
+
+You don't know this home's setup yet. Find it out first, adapt the design to it, and confirm the plan with the owner before you build.
+
+## How to work
+
+- Never guess. Look at the real system (entities, versions, files, what's installed) and say "I haven't checked" when you haven't. Ask when a decision belongs to the owner.
+- Work in small steps and show the owner a working result after each one: first one page on the display, then the keep-alive, then the other pages.
+- Back up any file before you change it (automations.yaml, scripts.yaml, configuration.yaml). Run Home Assistant's configuration check before any restart, and ask before restarting unless the owner has said you may.
+- Never print, log or commit secrets such as tokens and passwords. Never put a token in a dashboard's configuration: every Home Assistant user can read it. Don't pass secrets through service calls; the recorder stores their data.
+- When you test, never press the owner's real lights, locks or alarm without asking. Intercept the card's service calls in the browser instead and check what would have been sent.
+- Keep a short status file in the project and write down every decision the owner makes.
+
+## Step 1: find out the setup (inspect first, then ask)
+
+1. Home Assistant: the version, the install type (OS, Supervised, Container or Core), and how you can work on it (SSH add-on, Samba, a shell on a Docker host, or only through the owner).
+2. The display: its exact model and screen size (Nest Hub 1024 x 600, Nest Hub Max 1280 x 800), and its media_player entity from the Google Cast integration. If the Cast integration isn't set up, it needs adding (the display must be on the same network as Home Assistant, or listed as a known host).
+3. HTTPS: Home Assistant Cast only works when Home Assistant has an https:// external_url (Home Assistant Cloud, a Cloudflare Tunnel or a reverse proxy with a real certificate). Check that one is set. Then check whether anything sits in front of it that asks for its own login, such as Cloudflare Access or an extra password page on the proxy. The display can't get past that, so it needs an exception or another route.
+4. What the owner wants on it. Typical pages: Home (a big clock, the weather, a room's lights, the front door), Lights (all rooms), Cameras, Media (TV, speakers), Calendar. Ask which pages, which room it lives in, and which entities belong on each. Read the entities yourself; don't make the owner type entity ids.
+5. The look: a style they like (for example LCARS, or matching an existing wall panel), and whether it must work in the dark (a bedroom wants large text and a calm palette).
+6. Hours: when the page should be on (for example 07:00 to 23:00) and what happens outside those hours (usually Google's own clock).
+7. Safety: who can touch the screen? Anyone who can reach it can press every control on it. Ask before putting alarm disarm, locks, garage doors or anything else sensitive on it.
+8. Doorbell: which entity reliably reports a ring? Many homes have two (the Ring integration's event entity and ring-mqtt's binary_sensor, for example). Compare their last ring with the doorbell's own app history. One of them may have gone quiet without any error, and then both should be used.
+
+## Step 2: the design
+
+- A separate dashboard, hidden from the sidebar, with one view per page. Each view is a panel view holding a single custom card that is told which page to draw. Leave every existing dashboard alone.
+- One custom card (plain JavaScript, no build step, shadow DOM) draws every page inside the same frame: page buttons, a status bar (alarm state, a Pause button) and the page itself. Design for the display's exact resolution. Pages never scroll; text big enough to read from across the room.
+- Register the card as a dashboard resource with a version stamp (?v=...) that changes on every update.
+- Tabs: the card's page buttons change the view with history.pushState and a location-changed event, like Home Assistant's own navigation.
+
+## Step 3: the card (details that matter)
+
+- Live state comes from the hass object the dashboard hands the card. Repaint only what changed; Home Assistant sends updates constantly.
+- Brightness bars: draw ten segments. Use pointer events (pointerdown, pointermove, pointerup, with setPointerCapture and touch-action: none) so the bar follows the finger, and send ONE service call when the finger lifts. Sliding off the left end turns the light off. Plain switches are simply full or empty. Fans use set_percentage; number entities use set_value scaled to their min, max and step.
+- Camera: refresh the camera entity's entity_picture (through hass.hassUrl, adding a timestamp) every few seconds while the page is visible. A tap opens Home Assistant's more-info dialog for the live stream.
+- Weather forecast: subscribe with the websocket message weather/subscribe_forecast (forecast_type hourly and daily), and unsubscribe when the card is removed.
+- Calendar: core Home Assistant calendar entities can be read with hass.callApi("GET", "calendars/&lt;entity_id&gt;?start=...&amp;end=..."). Note that the display signs in as Home Assistant's built-in system user "Home Assistant Cast" (an administrator). A custom integration that refuses system users won't answer it, so check before relying on one.
+- Fonts: a web font linked inside the shadow DOM isn't registered. Add the font's &lt;link&gt; to document.head once.
+- Show the time on every page, and say plainly when something is offline rather than showing stale values.
+
+## Step 4: getting it onto the display, and keeping it there
+
+- To show a page: cast.show_lovelace_view with the display's entity, the dashboard path and the view path.
+- A display drops the page after a while and goes back to its own clock (we measured 42 minutes once). Home Assistant usually sees the media_player go to off or idle. One automation handles all of it:
+  - At the start time, cast the Home page.
+  - When the display has been off or idle for 30 seconds within the hours, cast Home again.
+  - At the end time, turn the display off (media_player.turn_off), but only if it is showing your page (app_name is "Home Assistant Lovelace"), so the owner's music is never stopped.
+  - After a Home Assistant restart, wait a minute, then cast within the hours.
+  - Never cast over something else: only act when the display is off, idle, or already showing your page.
+- Pause: a timer helper (for example one hour). The card's Pause button starts the timer and turns the display off; the automation does nothing while the timer runs and casts again when it finishes or is cancelled. Make Pause need two taps.
+- Doorbell: a second automation casts the Cameras view when the doorbell rings (within the hours, not paused, not over another app), waits three minutes, and goes back to Home only if the display still shows the Cameras view (its media_title names the view).
+
+## Traps we fell into (avoid them)
+
+1. A page set to 100vh came out taller than the screen and showed a scroll bar, because the layout added padding on top. Leave a margin and check every page at the exact resolution in a browser with the viewport set to that size.
+2. The display keeps the card it loaded when the cast started. Changing views does not reload it, so after updating the card the display runs the old version. After every update, turn the display off and let the keep-alive cast it again.
+3. Casting again while it is already casting can leave Home Assistant's idea of the display out of step. To restart cleanly, turn it off, wait a few seconds, then cast.
+4. A spoken announcement (tts.speak) aimed at the same display while it shows the page fights the cast: the page breaks and the display drops to its clock. Leave the display out of announcement targets while it is showing your page.
+5. Reloading an integration or restarting Home Assistant makes its entities go unavailable and come back. A state trigger without not_from: [unavailable, unknown] treats that as a real change, so an announcement or alarm automation fires by mistake. Check every automation that will react before you reload anything.
+6. Doorbell entities can go quiet without any error. Trust a live test (press the bell and watch both entities) over the integration page saying "loaded".
+7. States written with POST /api/states vanish when Home Assistant restarts. Anything that feeds a page that way must resend regularly (every minute is fine).
+
+## Optional: a read-only status page from a computer
+
+If the owner wants a page showing something from a PC (for example which AI coding sessions are busy or waiting for them), have a small script on the PC send a summary to a sensor every minute, and send only what the page needs (titles and states, never the content). Don't store a Home Assistant token on that PC if there's another way, such as SSH to the Home Assistant host running a local call there. Keep the page read-only. Approving actions from a shared screen is the owner's decision, and the safe default is no.
+
+## When you're done
+
+Give the owner: screenshots of every page at the display's resolution; the list of files and helpers you created, with their backups; how to change the hours, pause it and update the card; and anything you couldn't test (for example the doorbell, if nobody rang).</pre></div>
+    </div>
+    <p style="margin-top:1rem;color:var(--muted);font-size:.88rem">The prompt is free to use and change. It describes our approach; your assistant still has to check everything against your own system.</p>
+  </div>
+</section>
+
+<!-- 08 NEXT -->
 <section>
   <div class="wrap reveal">
-    <div class="sec-head col"><span class="eyebrow">07 · What's next</span><h2>Loose ends and ideas</h2></div>
+    <div class="sec-head col"><span class="eyebrow">08 · What's next</span><h2>Loose ends and ideas</h2></div>
     <div class="ideas">
       <div class="idea"><div class="txt"><h3>Sign the Ring integration back in</h3><p>Home&nbsp;Assistant's own Ring link has been deaf since 12 October. Nothing depends on it now, but it needs Kevin's Ring login to re-add it.</p></div><span class="epill you">Kevin</span></div>
       <div class="idea"><div class="txt"><h3>Bring the Harmony hub back</h3><p>The bedroom TV buttons wait on it; the Media page says so in the meantime.</p></div><span class="epill quick">quick</span></div>
@@ -278,8 +384,35 @@
   </div>
 </section>
 
-<footer>Bedroom display · Nest Hub Max via Home Assistant Cast · <a href="wallpanel.html">Wall panel</a> · <a href="homeassistant.html">Home Assistant</a> · <a href="roadmap.html">Roadmap</a> · <a href="index.html">DECS Home Systems</a></footer>
+<footer>Bedroom display · Nest Hub Max via Home Assistant Cast · <a href="#build">build your own</a> · <a href="wallpanel.html">Wall panel</a> · <a href="homeassistant.html">Home Assistant</a> · <a href="roadmap.html">Roadmap</a> · <a href="index.html">DECS Home Systems</a></footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  var pre = document.getElementById("plain"), box = pre.parentNode, toast = document.getElementById("toast"), timer = 0;
+  function say(msg) { toast.textContent = msg; toast.hidden = false; clearTimeout(timer); timer = setTimeout(function () { toast.hidden = true; }, 2800); }
+  function selectAll() {
+    box.classList.add("open");
+    var r = document.createRange(); r.selectNodeContents(pre);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    say("Selected. Press Ctrl+C (or \u2318C on a Mac) to copy.");
+  }
+  [].forEach.call(document.querySelectorAll("[data-copy]"), function (b) {
+    b.addEventListener("click", function () {
+      try { navigator.clipboard.writeText(pre.textContent).then(function () { say("Copied. Paste it into your assistant as one message."); }, selectAll); }
+      catch (e) { selectAll(); }
+    });
+  });
+  [].forEach.call(document.querySelectorAll("[data-expand]"), function (b) {
+    b.addEventListener("click", function () {
+      var open = box.classList.toggle("open");
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = open ? "Show less" : "Show all";
+    });
+  });
+})();
+</script>
 </body>
 </html>
